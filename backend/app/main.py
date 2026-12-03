@@ -43,23 +43,29 @@ configured_origins = [
     if origin.strip()
 ]
 
-# Frontend development origins
 frontend_origins = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+
+    "http://localhost:3001",
+    "http://127.0.0.1:3001",
+
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 ]
 
+# Remove duplicates while preserving order
 allowed_origins = list(
     dict.fromkeys(
         configured_origins + frontend_origins
     )
 )
 
-print("[CORS] Allowed origins:")
+print("=" * 60)
+print("[CORS] Allowed frontend origins:")
 for origin in allowed_origins:
     print(f"   - {origin}")
+print("=" * 60)
 
 app.add_middleware(
     CORSMiddleware,
@@ -88,9 +94,7 @@ app.include_router(experiment_routes.router)
 # ============================================================
 
 def seed_database():
-    """
-    Initialize default database records.
-    """
+    """Initialize default database records."""
 
     db = SessionLocal()
 
@@ -107,21 +111,17 @@ def seed_database():
 
 @app.on_event("startup")
 def startup():
-    """
-    Initialize database tables and default records.
-    """
+    """Initialize database tables and default records."""
 
     print("=" * 60)
     print("AI-DRIVEN TRAFFIC ANALYTICS API")
     print("=" * 60)
 
     try:
-        # Create database tables
         Base.metadata.create_all(bind=engine)
 
         print("[OK] Database tables initialized")
 
-        # Seed default users/cameras/etc.
         seed_database()
 
     except Exception as exc:
@@ -143,20 +143,7 @@ async def ws_traffic(
     websocket: WebSocket,
     camera_id: int,
 ):
-    """
-    WebSocket endpoint used by the frontend dashboard.
-
-    The AI pipeline sends:
-        - annotated video frames
-        - vehicle counts
-        - speed information
-        - congestion
-        - violations
-        - alerts
-        - emergency vehicle information
-        - accident information
-        - signal recommendations
-    """
+    """WebSocket endpoint for real-time traffic data."""
 
     print(
         f"[WS] Connection request received "
@@ -176,9 +163,6 @@ async def ws_traffic(
     try:
 
         while True:
-
-            # Keep connection alive and allow
-            # frontend messages/pings.
             await websocket.receive_text()
 
     except WebSocketDisconnect:
@@ -204,8 +188,6 @@ async def ws_traffic(
                 websocket,
             )
 
-            # Supports both synchronous and
-            # asynchronous manager.disconnect()
             if hasattr(result, "__await__"):
                 await result
 
@@ -222,19 +204,13 @@ async def ws_traffic(
 
 @app.get("/api/health")
 def health():
-    """
-    Check API and database availability.
-    """
 
     try:
 
         from sqlalchemy import text
 
         with engine.connect() as connection:
-
-            connection.execute(
-                text("SELECT 1")
-            )
+            connection.execute(text("SELECT 1"))
 
         return {
             "status": "ok",

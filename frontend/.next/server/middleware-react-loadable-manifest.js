@@ -1,1 +1,0 @@
-self.__REACT_LOADABLE_MANIFEST="{\"app\\\\dashboard\\\\page.tsx -> @/components/TrafficMap\":{\"id\":\"app\\\\dashboard\\\\page.tsx -> @/components/TrafficMap\",\"files\":[\"static/chunks/_app-pages-browser_src_components_TrafficMap_tsx.js\"]}}"

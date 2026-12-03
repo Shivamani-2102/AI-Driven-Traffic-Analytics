@@ -396,7 +396,7 @@ class Pipeline:
         self.iou = float(
             iou or 0.45
         )
-        self.preprocess = preprocess
+
 
         self._reset_tracking()
 
@@ -2091,53 +2091,11 @@ class Pipeline:
     # PREPROCESSING
     # ========================================================
 
-def _preprocess(self, frame):
+    def _preprocess(
+        self,
+        frame,
+    ):
 
-    try:
-        if not self.preprocess:
-            return frame
-
-        mode = str(self.preprocess).lower()
-
-        if mode in ["low_light", "night", "dark"]:
-            lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB)
-
-            l, a, b = cv2.split(lab)
-
-            clahe = cv2.createCLAHE(
-                clipLimit=2.0,
-                tileGridSize=(8, 8)
-            )
-
-            l = clahe.apply(l)
-
-            enhanced = cv2.merge((l, a, b))
-
-            frame = cv2.cvtColor(
-                enhanced,
-                cv2.COLOR_LAB2BGR
-            )
-
-        elif mode in ["clahe", "adverse"]:
-            lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB)
-
-            l, a, b = cv2.split(lab)
-
-            clahe = cv2.createCLAHE(
-                clipLimit=2.0,
-                tileGridSize=(8, 8)
-            )
-
-            l = clahe.apply(l)
-
-            frame = cv2.cvtColor(
-                cv2.merge((l, a, b)),
-                cv2.COLOR_LAB2BGR
-            )
-
-        return frame
-
-    except Exception:
         return frame
 
 
@@ -2927,33 +2885,36 @@ def _preprocess(self, frame):
     # WEBSOCKET BROADCAST
     # ========================================================
 
-    def _broadcast(
-        self,
-        payload,
-    ):
+        # ========================================================
+    # WEBSOCKET BROADCAST
+    # ========================================================
+
+        # ============================================================
+    # WEBSOCKET BROADCAST
+    # ============================================================
+
+        # ============================================================
+    # WEBSOCKET BROADCAST
+    # ============================================================
+
+    def _broadcast(self, payload):
+        """
+        Safely broadcast processed AI frames from the YOLO
+        background thread to connected WebSocket clients.
+        """
 
         try:
-
-            from app.websocket_manager import (
-                broadcast_sync
-            )
-
+            from app.ws import broadcast_sync
 
             broadcast_sync(
-
                 self.camera_id,
-
-                payload,
-
+                payload
             )
 
-
         except Exception as exc:
-
-            # WebSocket must never stop YOLO processing.
-            logger.debug(
-                "WebSocket broadcast skipped: %s",
-                exc,
+            logger.exception(
+                "WebSocket broadcast failed: %s",
+                exc
             )
 
 

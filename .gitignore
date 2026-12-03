@@ -1,2 +1,27 @@
 
 node_modules/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Next.js
+frontend/.next/
+frontend/node_modules/
+
+# Local database
+backend/local_dev.db
+
+# Uploaded videos and generated reports
+backend/uploads/*
+backend/reports/*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
